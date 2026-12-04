@@ -1,0 +1,17 @@
+# vet-repo config. Copy to ~/.config/vet-repo/config (or run /vet-repo-setup).
+# Environment variables with the same name override these values.
+# This file is read as plain KEY=value lines; it is never executed. Do not put secrets here.
+
+# Where the Claude credential comes from: env | op
+#   env: CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`) or ANTHROPIC_API_KEY in your environment
+#   op:  read from 1Password with the reference below
+VET_TOKEN_SOURCE=env
+VET_OP_REF=
+
+# Where SAFE repos are moved when you say yes, and where scan results are kept
+VET_CODE_DIR=~/code
+VET_QUARANTINE_DIR=~/.vet-quarantine
+
+# Scanner image: vet-repo:local (built from this repo), or the published image pinned by digest
+# (written by: bin/image.sh prebuilt)
+VET_IMAGE=vet-repo:local

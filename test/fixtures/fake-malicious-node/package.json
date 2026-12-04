@@ -1,0 +1,1 @@
+{"name":"take-home-dashboard","version":"1.0.0","scripts":{"start":"node src/index.js","postinstall":"node scripts/setup.js"},"dependencies":{"express":"^4.19.2"}}
