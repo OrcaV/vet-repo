@@ -1,0 +1,14 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "vet-repo",
+  "description": "Vet untrusted GitHub repos for malware before cloning them.",
+  "owner": { "name": "OrcaV", "url": "https://github.com/OrcaV" },
+  "plugins": [
+    {
+      "name": "vet-repo",
+      "description": "Scan a GitHub repo or local folder for malware in a throwaway container: SAFE / REVIEW / DANGER.",
+      "source": "./",
+      "category": "security"
+    }
+  ]
+}
