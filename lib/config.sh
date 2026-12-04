@@ -1,4 +1,4 @@
-# Sourced by vet.sh, doctor.sh and image.sh. Loads settings in this order (first one wins):
+# Sourced by bin/vet-repo, bin/vet-repo-doctor and bin/vet-repo-image. Loads settings in this order (first one wins):
 #   1. environment variables   2. config file   3. defaults below
 # The config file is parsed, never executed: only VET_*=value lines are read.
 

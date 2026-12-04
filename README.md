@@ -51,7 +51,7 @@ Semgrep, GuardDog, OSV-Scanner, git and Claude Code for the review all live **in
 ```
 your machine                         throwaway container (no access to your files)
 ------------                         --------------------------------------------
-vet.sh <url|folder>  ------------->  1. git clone --depth 1, hooks off, no submodules, no LFS
+vet-repo <url|folder>    ------------->  1. git clone --depth 1, hooks off, no submodules, no LFS
                                         (or a copy of the local folder)
                                      2. autorun_check   files that run code by themselves, obfuscation
                                      3. semgrep         risky code patterns, secrets
@@ -59,7 +59,7 @@ vet.sh <url|folder>  ------------->  1. git clone --depth 1, hooks off, no submo
                                      5. osv-scanner     lockfiles + Gradle deps vs the osv.dev database
 Claude token (env or 1Password) -->  6. Claude review   claude -p, tools: Read, Grep, Glob only
                   <---- reports ----    excerpts        short, sanitized code excerpt per finding
-verdict.py: final = max(AI verdict, rule-based minimum)
+lib/verdict.py: final = max(AI verdict, rule-based minimum)
 SAFE   -> repo copied out read-only to the quarantine folder; you choose whether to move it to your code folder
 other  -> only the report is kept
 container deleted
@@ -136,7 +136,7 @@ See [`config.example`](config.example).
 | `VET_OP_REF` | (empty) | 1Password reference, e.g. `op://Private/Claude Code Token/credential` |
 | `VET_CODE_DIR` | `~/code` | where SAFE repos go when you say yes |
 | `VET_QUARANTINE_DIR` | `~/.vet-quarantine` | scan reports, plus read-only copies of SAFE repos |
-| `VET_IMAGE` | `vet-repo:local` | scanner image; set by `bin/image.sh` |
+| `VET_IMAGE` | `vet-repo:local` | scanner image; set by `bin/vet-repo-image` |
 
 ### Token setup
 1. In your own terminal (not through Claude), run `claude setup-token` and copy the `sk-ant-oat01-…` token.
@@ -149,8 +149,8 @@ See [`config.example`](config.example).
 3. Restart Claude Code from a new terminal.
 
 ### Image: build locally or use the signed one
-- **Local (default):** `bin/image.sh local` builds from [`docker/Dockerfile`](docker/Dockerfile) in about 5 minutes. Every input is pinned: the base image by digest, Python packages by hash (`--require-hashes`), the osv-scanner binary by SHA256, and Claude Code by exact version.
-- **Prebuilt:** `bin/image.sh prebuilt [tag]` pulls `docker.io/orcav/vet-repo` and checks with cosign that this repo's release workflow signed it. Then it pins the image by digest in your config. To check by hand:
+- **Local (default):** `bin/vet-repo-image local` builds from [`docker/Dockerfile`](docker/Dockerfile) in about 5 minutes. Every input is pinned: the base image by digest, Python packages by hash (`--require-hashes`), the osv-scanner binary by SHA256, and Claude Code by exact version.
+- **Prebuilt:** `bin/vet-repo-image prebuilt [tag]` pulls `docker.io/orcav/vet-repo` and checks with cosign that this repo's release workflow signed it. Then it pins the image by digest in your config. To check by hand:
   ```
   cosign verify docker.io/orcav/vet-repo@sha256:<digest> \
     --certificate-identity-regexp '^https://github.com/OrcaV/vet-repo/.github/workflows/release.yml@refs/tags/v' \
@@ -160,10 +160,10 @@ See [`config.example`](config.example).
 ## Using it without Claude Code
 
 ```
-bin/doctor.sh                                  # check prerequisites
-bin/image.sh local                             # build the image once
-bin/vet.sh https://github.com/owner/repo       # full scan (needs a Claude token)
-bin/vet.sh --no-ai https://github.com/owner/repo   # rule-based scanners only, no token needed
+bin/vet-repo-doctor                                  # check prerequisites
+bin/vet-repo-image local                             # build the image once
+bin/vet-repo https://github.com/owner/repo       # full scan (needs a Claude token)
+bin/vet-repo --no-ai https://github.com/owner/repo   # rule-based scanners only, no token needed
 ```
 
 ## Test fixtures

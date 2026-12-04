@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Check everything vet-repo needs. One line per check: OK / WARN / FAIL, then how to fix it.
 set -uo pipefail
-source "$(dirname "${BASH_SOURCE[0]}")/config.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/config.sh"
 FAILS=0
 ok()   { echo "OK    $1"; }
 warn() { echo "WARN  $1"; [[ -n "${2:-}" ]] && echo "      fix: $2"; }
@@ -39,8 +39,8 @@ case "$VET_TOKEN_SOURCE" in
 esac
 
 if docker image inspect "$VET_IMAGE" >/dev/null 2>&1; then ok "image: $VET_IMAGE present"
-elif [[ "$VET_IMAGE" == "$VET_LOCAL_IMAGE" ]]; then warn "image: not built yet (built automatically on first run, about 5 min)" "$VET_ROOT/bin/image.sh local"
-else fail "image: $VET_IMAGE not pulled" "$VET_ROOT/bin/image.sh prebuilt"; fi
+elif [[ "$VET_IMAGE" == "$VET_LOCAL_IMAGE" ]]; then warn "image: not built yet (built automatically on first run, about 5 min)" "$VET_ROOT/bin/vet-repo-image local"
+else fail "image: $VET_IMAGE not pulled" "$VET_ROOT/bin/vet-repo-image prebuilt"; fi
 
 if [[ "$VET_IMAGE" != "$VET_LOCAL_IMAGE" ]]; then
   command -v cosign >/dev/null && ok "cosign: installed (needed to verify image updates)" \

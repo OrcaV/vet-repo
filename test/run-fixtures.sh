@@ -11,7 +11,7 @@ PASS=0; FAIL=0
 
 check() {  # check <fixture> <description> <grep -E pattern> ...
   local fx="$1"; shift
-  local out; out="$("$ROOT/bin/vet.sh" $AI_FLAG "$ROOT/test/fixtures/$fx" 2>&1)"
+  local out; out="$("$ROOT/bin/vet-repo" $AI_FLAG "$ROOT/test/fixtures/$fx" 2>&1)"
   while (( $# )); do
     if grep -qE -- "$2" <<<"$out"; then echo "PASS  $fx: $1"; PASS=$((PASS+1))
     else echo "FAIL  $fx: $1 (expected /$2/)"; FAIL=$((FAIL+1)); fi

@@ -10,7 +10,7 @@ The plugin's scripts are in `bin/`, two folders above this skill's base director
 ## Run
 
 ```
-BIN/vet.sh <https://github.com/owner/repo | local-folder>
+BIN/vet-repo <https://github.com/owner/repo | local-folder>
 ```
 - Use a Bash timeout of 600000. A scan takes 30 s to 5 min. If the image is not built yet, the first run builds it (about 5 min).
 - Add `--no-ai` only if the user asks to skip the AI review.

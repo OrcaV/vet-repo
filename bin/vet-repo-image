@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Get the scanner image and print the VET_IMAGE value to put in the config.
-#   image.sh local              build from ./docker (about 5 min, nothing to trust but this repo)
-#   image.sh prebuilt [tag]     pull the published image, verify its cosign signature, pin it by digest
+#   vet-repo-image local              build from ./docker (about 5 min, nothing to trust but this repo)
+#   vet-repo-image prebuilt [tag]     pull the published image, verify its cosign signature, pin it by digest
 set -euo pipefail
-source "$(dirname "${BASH_SOURCE[0]}")/config.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/config.sh"
 MODE="${1:-}"; TAG="${2:-latest}"
 
 case "$MODE" in
@@ -21,5 +21,5 @@ case "$MODE" in
       || { echo "SIGNATURE CHECK FAILED for $DIGEST. Do not use this image." >&2; docker rmi "$REF" >/dev/null 2>&1; exit 1; }
     echo "Signature OK: built and signed by the OrcaV/vet-repo release workflow." >&2
     echo "VET_IMAGE=$DIGEST" ;;
-  *) echo "Usage: image.sh local | prebuilt [tag]" >&2; exit 1 ;;
+  *) echo "Usage: vet-repo-image local | prebuilt [tag]" >&2; exit 1 ;;
 esac

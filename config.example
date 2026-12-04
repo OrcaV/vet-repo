@@ -13,5 +13,5 @@ VET_CODE_DIR=~/code
 VET_QUARANTINE_DIR=~/.vet-quarantine
 
 # Scanner image: vet-repo:local (built from this repo), or the published image pinned by digest
-# (written by: bin/image.sh prebuilt)
+# (written by: bin/vet-repo-image prebuilt)
 VET_IMAGE=vet-repo:local

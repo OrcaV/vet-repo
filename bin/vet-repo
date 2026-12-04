@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Vet a GitHub repo (or local folder) for malware inside a throwaway container.
-# Usage: vet.sh [--no-ai] <https://github.com/owner/repo | local-folder>
+# Usage: vet-repo [--no-ai] <https://github.com/owner/repo | local-folder>
 set -euo pipefail
-source "$(dirname "${BASH_SOURCE[0]}")/config.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/config.sh"
 
 NO_AI=""
 [[ "${1:-}" == "--no-ai" ]] && { NO_AI=1; shift; }
@@ -12,7 +12,7 @@ if [[ -n "$URL" && -d "$URL" ]]; then
 else
   URL="${URL%.git}"
   [[ "$URL" =~ ^https://github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)$ ]] \
-    || { echo "Usage: vet.sh [--no-ai] <https://github.com/owner/repo | local-folder>"; exit 1; }
+    || { echo "Usage: vet-repo [--no-ai] <https://github.com/owner/repo | local-folder>"; exit 1; }
   NAME="${BASH_REMATCH[1]}__${BASH_REMATCH[2]}"
 fi
 
@@ -22,7 +22,7 @@ if ! docker image inspect "$VET_IMAGE" >/dev/null 2>&1; then
     echo "Building $VET_IMAGE (first run only, about 5 min)..."
     docker build -q -t "$VET_LOCAL_IMAGE" "$VET_ROOT/docker" >/dev/null
   else
-    echo "Image $VET_IMAGE not found locally. Run: $VET_ROOT/bin/image.sh prebuilt"; exit 1
+    echo "Image $VET_IMAGE not found locally. Run: $VET_ROOT/bin/vet-repo-image prebuilt"; exit 1
   fi
 fi
 [[ -n "$NO_AI" ]] || load_token
@@ -52,7 +52,7 @@ docker exec "$CID" python3 /opt/vet/excerpts.py || true
 docker cp -q "$CID:/home/node/out" "$Q/report"
 
 echo
-VERDICT_OUT="$(python3 -I "$VET_ROOT/bin/verdict.py" "$Q/report" "$URL" || true)"
+VERDICT_OUT="$(python3 -I "$VET_ROOT/lib/verdict.py" "$Q/report" "$URL" || true)"
 echo "$VERDICT_OUT" | tee "$Q/report/summary.txt"
 if [[ "$VERDICT_OUT" == "VERDICT: SAFE "* ]]; then
   docker cp -q "$CID:/home/node/repo" "$Q/repo"

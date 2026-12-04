@@ -1,5 +1,5 @@
 # Builds the multi-arch scanner image, pushes it to Docker Hub and signs it with cosign (keyless,
-# GitHub OIDC). Users verify it with: bin/image.sh prebuilt  (checks this workflow's identity).
+# GitHub OIDC). Users verify it with: bin/vet-repo-image prebuilt  (checks this workflow's identity).
 # Needs repo secrets DOCKERHUB_USERNAME and DOCKERHUB_TOKEN.
 name: release
 on:

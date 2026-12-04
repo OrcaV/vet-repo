@@ -14,7 +14,7 @@ Rules for the whole setup:
 
 ## Step 1 of 6: check the machine
 
-Run `BIN/doctor.sh`. Each line is OK, WARN or FAIL, and a `fix:` line under it gives the command.
+Run `BIN/vet-repo-doctor`. Each line is OK, WARN or FAIL, and a `fix:` line under it gives the command.
 Go through every FAIL, starting with Docker:
 - **Docker not installed.** macOS: `brew install --cask docker` (Docker Desktop), or `brew install --cask orbstack` (lighter). Then open the app once. Linux: `curl -fsSL https://get.docker.com | sh`, then `sudo usermod -aG docker $USER` and log out and back in. If there's no Homebrew on macOS, point the user to https://docs.docker.com/desktop/setup/install/mac-install/.
 - **Docker not running.** macOS: `open -a Docker` (or start OrbStack/Colima). Linux: `sudo systemctl start docker`. Wait until `docker info` works.
@@ -59,8 +59,8 @@ First the user creates a token in **their own terminal**: `claude setup-token`. 
 
 ## Step 4 of 6: get the image
 
-- `local`: run `BIN/image.sh local` (Bash timeout 600000). It prints `VET_IMAGE=vet-repo:local`.
-- `prebuilt`: cosign is needed. If it's missing, offer `brew install cosign` (macOS) or point to https://docs.sigstore.dev/cosign/system_config/installation/. Then run `BIN/image.sh prebuilt`. It pulls the image, verifies that the OrcaV/vet-repo release workflow signed it, and prints `VET_IMAGE=docker.io/...@sha256:...`. If verification fails, stop, tell the user, and offer `local` instead.
+- `local`: run `BIN/vet-repo-image local` (Bash timeout 600000). It prints `VET_IMAGE=vet-repo:local`.
+- `prebuilt`: cosign is needed. If it's missing, offer `brew install cosign` (macOS) or point to https://docs.sigstore.dev/cosign/system_config/installation/. Then run `BIN/vet-repo-image prebuilt`. It pulls the image, verifies that the OrcaV/vet-repo release workflow signed it, and prints `VET_IMAGE=docker.io/...@sha256:...`. If verification fails, stop, tell the user, and offer `local` instead.
 
 ## Step 5 of 6: write the config
 
@@ -68,8 +68,8 @@ Write `~/.config/vet-repo/config` (create the folder). Use `ROOT/config.example`
 
 ## Step 6 of 6: verify
 
-1. `BIN/doctor.sh`: it must end with `READY`.
+1. `BIN/vet-repo-doctor`: it must end with `READY`.
 2. `ROOT/test/run-fixtures.sh`: rule-based self-test against the harmless fake repos. All checks must pass.
-3. Offer a full run with the AI review: `BIN/vet.sh ROOT/test/fixtures/fake-malicious-node`. Expect DANGER.
+3. Offer a full run with the AI review: `BIN/vet-repo ROOT/test/fixtures/fake-malicious-node`. Expect DANGER.
 
 Finish with one line: how to use it, `/vet-repo:scan <github-url>`.
