@@ -6,7 +6,7 @@ VET_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VET_CONFIG="${VET_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/vet-repo/config}"
 
 # Published image and the identity that signs it (GitHub Actions release workflow of this repo).
-VET_PUBLISHED_IMAGE="${VET_PUBLISHED_IMAGE:-docker.io/orcav/vet-repo}"
+VET_PUBLISHED_IMAGE="${VET_PUBLISHED_IMAGE:-docker.io/earthpv/vet-repo}"
 VET_SIGNER_IDENTITY='^https://github.com/OrcaV/vet-repo/.github/workflows/release.yml@refs/tags/v'
 VET_SIGNER_ISSUER='https://token.actions.githubusercontent.com'
 VET_LOCAL_IMAGE='vet-repo:local'

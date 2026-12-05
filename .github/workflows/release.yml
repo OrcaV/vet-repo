@@ -9,7 +9,7 @@ permissions:
   contents: read
   id-token: write   # keyless signing
 env:
-  IMAGE: docker.io/orcav/vet-repo
+  IMAGE: docker.io/earthpv/vet-repo
 jobs:
   image:
     runs-on: ubuntu-latest

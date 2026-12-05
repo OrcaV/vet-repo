@@ -150,9 +150,9 @@ See [`config.example`](config.example).
 
 ### Image: build locally or use the signed one
 - **Local (default):** `bin/vet-repo-image local` builds from [`docker/Dockerfile`](docker/Dockerfile) in about 5 minutes. Every input is pinned: the base image by digest, Python packages by hash (`--require-hashes`), the osv-scanner binary by SHA256, and Claude Code by exact version.
-- **Prebuilt:** `bin/vet-repo-image prebuilt [tag]` pulls `docker.io/orcav/vet-repo` and checks with cosign that this repo's release workflow signed it. Then it pins the image by digest in your config. To check by hand:
+- **Prebuilt:** `bin/vet-repo-image prebuilt [tag]` pulls `docker.io/earthpv/vet-repo` and checks with cosign that this repo's release workflow signed it. Then it pins the image by digest in your config. To check by hand:
   ```
-  cosign verify docker.io/orcav/vet-repo@sha256:<digest> \
+  cosign verify docker.io/earthpv/vet-repo@sha256:<digest> \
     --certificate-identity-regexp '^https://github.com/OrcaV/vet-repo/.github/workflows/release.yml@refs/tags/v' \
     --certificate-oidc-issuer https://token.actions.githubusercontent.com
   ```
