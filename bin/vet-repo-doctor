@@ -20,22 +20,33 @@ else
   ok "docker: $(docker version --format '{{.Server.Version}}' 2>/dev/null) running"
 fi
 
-[[ -f "$VET_CONFIG" ]] && ok "config: $VET_CONFIG" || warn "config: none at $VET_CONFIG (defaults in use)" "run /vet-repo-setup"
+[[ -f "$VET_CONFIG" ]] && ok "config: $VET_CONFIG" || warn "config: none at $VET_CONFIG (defaults in use)" "run /vet-repo:setup"
 echo "      VET_TOKEN_SOURCE=$VET_TOKEN_SOURCE  VET_CODE_DIR=$VET_CODE_DIR  VET_QUARANTINE_DIR=$VET_QUARANTINE_DIR"
 echo "      VET_IMAGE=$VET_IMAGE"
+echo "      limits: timeout ${VET_TIMEOUT_SEC}s, repo ${VET_MAX_REPO_MB} MB, ${VET_MAX_FILES} files, file ${VET_MAX_FILE_MB} MB"
 
 case "$VET_TOKEN_SOURCE" in
   env)
-    if [[ -n "${CLAUDE_CODE_OAUTH_TOKEN:-}" ]]; then ok "token: CLAUDE_CODE_OAUTH_TOKEN is set"
-    elif [[ -n "${ANTHROPIC_API_KEY:-}" ]]; then ok "token: ANTHROPIC_API_KEY is set (API billing)"
-    else fail "token: CLAUDE_CODE_OAUTH_TOKEN not set in this shell" "run 'claude setup-token', then export it (see README: Token setup)"; fi ;;
+    if [[ -n "${CLAUDE_CODE_OAUTH_TOKEN:-}${ANTHROPIC_API_KEY:-}" ]]; then
+      warn "token: env var is set, but every program started from this shell can read it (e.g. a malicious npm install elsewhere)" "prefer VET_TOKEN_SOURCE=keychain or op (run /vet-repo:setup)"
+    else fail "token: CLAUDE_CODE_OAUTH_TOKEN not set in this shell" "run /vet-repo:setup (keychain or op recommended)"; fi ;;
   op)
     if ! command -v op >/dev/null; then fail "token: 1Password CLI (op) not installed" "$( [[ $OS == Darwin ]] && echo 'brew install 1password-cli' || echo 'see https://developer.1password.com/docs/cli/get-started/')"
     elif [[ -z "$VET_OP_REF" ]]; then fail "token: VET_OP_REF is empty" "set VET_OP_REF=op://<vault>/<item>/<field> in $VET_CONFIG"
     elif [[ "${VET_DOCTOR_SKIP_OP:-}" == 1 ]]; then warn "token: op read skipped"
     elif op read "$VET_OP_REF" 2>/dev/null | grep -qE '^sk-ant-'; then ok "token: $VET_OP_REF readable"
-    else fail "token: cannot read $VET_OP_REF, or it does not start with sk-ant-" "unlock 1Password, check the reference with: op read \"$VET_OP_REF\" | cut -c1-12"; fi ;;
-  *) fail "VET_TOKEN_SOURCE must be env or op" ;;
+    else fail "token: cannot read $VET_OP_REF, or it does not start with sk-ant-" "unlock 1Password, check with: op read \"$VET_OP_REF\" | cut -c1-12"; fi ;;
+  keychain)
+    if [[ $OS == Darwin ]]; then
+      security find-generic-password -a "$USER" -s "$VET_KEYCHAIN_SERVICE" >/dev/null 2>&1 \
+        && ok "token: keychain entry '$VET_KEYCHAIN_SERVICE' found" \
+        || fail "token: no keychain entry '$VET_KEYCHAIN_SERVICE'" "security add-generic-password -a \"\$USER\" -s $VET_KEYCHAIN_SERVICE -w   (paste the token when asked)"
+    elif command -v secret-tool >/dev/null; then
+      [[ -n "$(secret-tool lookup service "$VET_KEYCHAIN_SERVICE" 2>/dev/null | head -c 1)" ]] \
+        && ok "token: secret-tool entry '$VET_KEYCHAIN_SERVICE' found" \
+        || fail "token: no secret-tool entry '$VET_KEYCHAIN_SERVICE'" "secret-tool store --label='Claude Code token' service $VET_KEYCHAIN_SERVICE"
+    else fail "token: keychain mode needs secret-tool (libsecret) on Linux" "install libsecret-tools, or use VET_TOKEN_SOURCE=op"; fi ;;
+  *) fail "VET_TOKEN_SOURCE must be env, op or keychain" ;;
 esac
 
 if docker image inspect "$VET_IMAGE" >/dev/null 2>&1; then ok "image: $VET_IMAGE present"

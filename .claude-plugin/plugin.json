@@ -1,6 +1,6 @@
 {
   "name": "vet-repo",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Vet an untrusted GitHub repo (fake job-interview take-homes, unknown projects) for malware before it touches your machine. Clones and scans inside a throwaway Docker container with rule-based scanners plus a read-only Claude review, and returns SAFE / REVIEW / DANGER.",
   "author": { "name": "OrcaV", "url": "https://github.com/OrcaV" },
   "homepage": "https://github.com/OrcaV/vet-repo",

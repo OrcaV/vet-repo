@@ -1,0 +1,12 @@
+# Weekly PRs for pinned versions; CI runs the fixture self-test on each.
+version: 2
+updates:
+  - package-ecosystem: docker
+    directory: /docker
+    schedule: { interval: weekly }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+  - package-ecosystem: pip
+    directory: /docker
+    schedule: { interval: weekly }

@@ -1,10 +1,14 @@
 # Builds the multi-arch scanner image, pushes it to Docker Hub and signs it with cosign (keyless,
 # GitHub OIDC). Users verify it with: bin/vet-repo-image prebuilt  (checks this workflow's identity).
+# Tag push v*: tags <version> + latest. Weekly schedule / manual run on main: tags weekly-YYYYMMDD + latest.
 # Needs repo secrets DOCKERHUB_USERNAME and DOCKERHUB_TOKEN.
 name: release
 on:
   push:
     tags: ["v*"]
+  schedule:
+    - cron: "17 3 * * 1"   # weekly rebuild (Monday 03:17 UTC) to pick up Debian security fixes
+  workflow_dispatch:
 permissions:
   contents: read
   id-token: write   # keyless signing
@@ -22,22 +26,26 @@ jobs:
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Pick tags
+        id: tags
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then T="${IMAGE}:${GITHUB_REF_NAME}"; else T="${IMAGE}:weekly-$(date -u +%Y%m%d)"; fi
+          printf 'list<<EOF\n%s\n%s:latest\nEOF\n' "$T" "$IMAGE" >> "$GITHUB_OUTPUT"
       - name: Build and push
         id: build
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
-          context: docker
+          context: .
+          file: docker/Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
           provenance: true
           sbom: true
-          tags: |
-            ${{ env.IMAGE }}:${{ github.ref_name }}
-            ${{ env.IMAGE }}:latest
+          tags: ${{ steps.tags.outputs.list }}
       - name: Sign image by digest
         run: cosign sign --yes "${IMAGE}@${{ steps.build.outputs.digest }}"
       - name: Show how to verify
         run: |
           echo "cosign verify ${IMAGE}@${{ steps.build.outputs.digest }} \\"
-          echo "  --certificate-identity-regexp '^https://github.com/OrcaV/vet-repo/.github/workflows/release.yml@refs/tags/v' \\"
+          echo "  --certificate-identity-regexp '^https://github.com/OrcaV/vet-repo/.github/workflows/release.yml@refs/(tags/v.+|heads/main)$' \\"
           echo "  --certificate-oidc-issuer https://token.actions.githubusercontent.com"

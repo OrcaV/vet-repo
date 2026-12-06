@@ -1,17 +1,30 @@
-# vet-repo config. Copy to ~/.config/vet-repo/config (or run /vet-repo-setup).
+# vet-repo config. Copy to ~/.config/vet-repo/config (or run /vet-repo:setup).
 # Environment variables with the same name override these values.
-# This file is read as plain KEY=value lines; it is never executed. Do not put secrets here.
+# This file is read as plain KEY=value lines; it is never executed. Never put a token here.
 
-# Where the Claude credential comes from: env | op
-#   env: CLAUDE_CODE_OAUTH_TOKEN (from `claude setup-token`) or ANTHROPIC_API_KEY in your environment
-#   op:  read from 1Password with the reference below
-VET_TOKEN_SOURCE=env
+# Where the Claude credential comes from: keychain | op | env
+#   keychain: macOS Keychain or Linux secret-tool, read only at scan time (recommended)
+#   op:       1Password CLI, read only at scan time, using VET_OP_REF
+#   env:      CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY exported in your shell
+#             (every program started from that shell can read it)
+VET_TOKEN_SOURCE=keychain
+VET_KEYCHAIN_SERVICE=claude-code-oauth-token
 VET_OP_REF=
 
-# Where SAFE repos are moved when you say yes, and where scan results are kept
+# Where SAFE repos are moved when you say yes, and where reports are kept
 VET_CODE_DIR=~/code
 VET_QUARANTINE_DIR=~/.vet-quarantine
 
 # Scanner image: vet-repo:local (built from this repo), or the published image pinned by digest
 # (written by: bin/vet-repo-image prebuilt)
 VET_IMAGE=vet-repo:local
+
+# Extra secret patterns to remove from reports (one Python regex per line), on top of lib/secret_patterns.txt
+VET_REDACT_PATTERNS_FILE=
+
+# Limits. Repos over the size or file-count limit are not scanned and get REVIEW.
+# Source files over VET_MAX_FILE_MB are flagged (high) instead of scanned.
+VET_TIMEOUT_SEC=1800
+VET_MAX_REPO_MB=500
+VET_MAX_FILES=50000
+VET_MAX_FILE_MB=5
