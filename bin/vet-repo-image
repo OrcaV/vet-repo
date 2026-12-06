@@ -8,7 +8,7 @@ MODE="${1:-}"; TAG="${2:-latest}"
 
 case "$MODE" in
   local)
-    docker build -t "$VET_LOCAL_IMAGE" "$VET_ROOT/docker" >&2
+    docker build -t "$VET_LOCAL_IMAGE" -f "$VET_ROOT/docker/Dockerfile" "$VET_ROOT" >&2
     echo "VET_IMAGE=$VET_LOCAL_IMAGE" ;;
   prebuilt)
     command -v cosign >/dev/null || { echo "cosign is required to verify the image signature (macOS: brew install cosign; Linux: see https://docs.sigstore.dev/cosign/system_config/installation/)." >&2; exit 1; }

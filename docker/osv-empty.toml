@@ -1,0 +1,1 @@
+# Empty on purpose: passed with --config so a scanned repo cannot ship an osv-scanner.toml that ignores findings.

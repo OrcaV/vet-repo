@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Show a vet-repo report to a human.
+#   vet-repo-show REPORT.json            print to this terminal (do not paste the output into an AI chat)
+#   vet-repo-show REPORT.json --html     write REPORT.html, open it in the browser, print only its path
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+[[ -f "${1:-}" ]] || { echo "Usage: vet-repo-show REPORT.json [--html] [--no-open]"; exit 1; }
+if [[ " $* " == *" --html "* ]]; then
+  OUT="$(python3 -I "$ROOT/lib/show.py" "$1" --html)"
+  if [[ " $* " != *" --no-open "* ]]; then
+    case "$(uname -s)" in Darwin) open "$OUT" ;; Linux) xdg-open "$OUT" >/dev/null 2>&1 || true ;; esac
+  fi
+  echo "$OUT"
+else
+  python3 -I "$ROOT/lib/show.py" "$1"
+fi
