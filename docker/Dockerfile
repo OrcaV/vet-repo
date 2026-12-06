@@ -1,7 +1,7 @@
 # vet-repo scanner image. Build from the repo root: docker build -f docker/Dockerfile .
 # Every input is pinned so local builds and the published image match.
 # To update a pin, see "Updating pinned versions" in README.md.
-FROM node:22-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+FROM node:26-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389
 
 ARG TARGETARCH
 ARG OSV_VERSION=v2.7.1
